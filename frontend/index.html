@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Maintenance & Utility Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-brand">
+                    <i class="fas fa-home"></i>
+                    <span>Home Tracker</span>
+                </div>
+                <div class="nav-menu" id="navMenu">
+                    <a href="#" class="nav-link" onclick="showSection('dashboard')">
+                        <i class="fas fa-chart-line"></i> Dashboard
+                    </a>
+                    <a href="#" class="nav-link" onclick="showSection('bills')">
+                        <i class="fas fa-file-invoice-dollar"></i> Bills
+                    </a>
+                    <a href="#" class="nav-link" onclick="showSection('maintenance')">
+                        <i class="fas fa-tools"></i> Maintenance
+                    </a>
+                    <a href="#" class="nav-link" onclick="showSection('analysis')">
+                        <i class="fas fa-chart-pie"></i> Analysis
+                    </a>
+                </div>
+                <div class="nav-user" id="userSection">
+                    <button class="btn btn-outline" onclick="showAuthModal()">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                </div>
+                <button class="nav-toggle" onclick="toggleNav()">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="container">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section active">
+                <h1><i class="fas fa-chart-line"></i> Dashboard</h1>
+                <div class="stats-grid" id="dashboardStats">
+                    <!-- Stats will be loaded dynamically -->
+                </div>
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3>Monthly Utility Costs</h3>
+                        <canvas id="utilityChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Maintenance Status</h3>
+                        <canvas id="maintenanceChart"></canvas>
+                    </div>
+                </div>
+                <div class="upcoming-reminders">
+                    <h3>Upcoming Reminders</h3>
+                    <div id="remindersList"></div>
+                </div>
+            </section>
+
+            <!-- Bills Section -->
+            <section id="bills" class="section">
+                <div class="section-header">
+                    <h1><i class="fas fa-file-invoice-dollar"></i> Bill Management</h1>
+                    <button class="btn btn-primary" onclick="showBillForm()">
+                        <i class="fas fa-plus"></i> Add Bill
+                    </button>
+                </div>
+                <div class="filters">
+                    <select id="billFilter" onchange="loadBills()">
+                        <option value="">All Types</option>
+                        <option value="electricity">Electricity</option>
+                        <option value="water">Water</option>
+                        <option value="gas">Gas</option>
+                    </select>
+                    <input type="month" id="billMonth" onchange="loadBills()">
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Amount</th>
+                                <th>Due Date</th>
+                                <th>Period</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="billsTable">
+                            <!-- Bills will be loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Maintenance Section -->
+            <section id="maintenance" class="section">
+                <div class="section-header">
+                    <h1><i class="fas fa-tools"></i> Maintenance Tasks</h1>
+                    <button class="btn btn-primary" onclick="showMaintenanceForm()">
+                        <i class="fas fa-plus"></i> Add Task
+                    </button>
+                </div>
+                <div class="filters">
+                    <select id="maintenanceFilter" onchange="loadMaintenanceTasks()">
+                        <option value="">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+                <div class="tasks-grid" id="tasksContainer">
+                    <!-- Tasks will be loaded dynamically -->
+                </div>
+            </section>
+
+            <!-- Analysis Section -->
+            <section id="analysis" class="section">
+                <h1><i class="fas fa-chart-pie"></i> Cost Analysis</h1>
+                <div class="analysis-controls">
+                    <select id="analysisYear" onchange="loadAnalysis()">
+                        <option value="2026">2026</option>
+                        <option value="2025">2025</option>
+                        <option value="2024">2024</option>
+                    </select>
+                </div>
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3>Yearly Utility Breakdown</h3>
+                        <canvas id="yearlyChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Monthly Trend</h3>
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+                <div class="comparison-table">
+                    <h3>Utility Comparison</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Utility</th>
+                                <th>Avg Monthly Cost</th>
+                                <th>Min Cost</th>
+                                <th>Max Cost</th>
+                                <th>Total Bills</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparisonTable">
+                            <!-- Comparison data will be loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <!-- Auth Modal -->
+        <div id="authModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeAuthModal()">&times;</span>
+                <h2>Login / Register</h2>
+                <div class="auth-tabs">
+                    <button class="tab-btn active" onclick="showAuthTab('login')">Login</button>
+                    <button class="tab-btn" onclick="showAuthTab('register')">Register</button>
+                </div>
+                <form id="loginForm" class="auth-form active">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Login</button>
+                </form>
+                <form id="registerForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="registerName">Name</label>
+                        <input type="text" id="registerName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">Email</label>
+                        <input type="email" id="registerEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Password</label>
+                        <input type="password" id="registerPassword" required minlength="6">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Register</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Bill Form Modal -->
+        <div id="billModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeBillModal()">&times;</span>
+                <h2 id="billModalTitle">Add New Bill</h2>
+                <form id="billForm">
+                    <input type="hidden" id="billId">
+                    <div class="form-group">
+                        <label for="billType">Bill Type</label>
+                        <select id="billType" required>
+                            <option value="electricity">Electricity</option>
+                            <option value="water">Water</option>
+                            <option value="gas">Gas</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="billAmount">Amount ($)</label>
+                        <input type="number" id="billAmount" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="billDueDate">Due Date</label>
+                        <input type="date" id="billDueDate" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="billPeriodStart">Period Start</label>
+                            <input type="date" id="billPeriodStart" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="billPeriodEnd">Period End</label>
+                            <input type="date" id="billPeriodEnd" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="billPaid">
+                            <input type="checkbox" id="billPaid"> Paid
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label for="billNotes">Notes</label>
+                        <textarea id="billNotes" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Save Bill</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Maintenance Form Modal -->
+        <div id="maintenanceModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeMaintenanceModal()">&times;</span>
+                <h2 id="maintenanceModalTitle">Add Maintenance Task</h2>
+                <form id="maintenanceForm">
+                    <input type="hidden" id="taskId">
+                    <div class="form-group">
+                        <label for="taskTitle">Title</label>
+                        <input type="text" id="taskTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskDescription">Description</label>
+                        <textarea id="taskDescription" rows="3" required></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="taskDueDate">Due Date</label>
+                            <input type="date" id="taskDueDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="taskPriority">Priority</label>
+                            <select id="taskPriority" required>
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="taskCategory">Category</label>
+                            <input type="text" id="taskCategory" value="general">
+                        </div>
+                        <div class="form-group">
+                            <label for="taskEstimatedCost">Estimated Cost ($)</label>
+                            <input type="number" id="taskEstimatedCost" step="0.01">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskStatus">Status</label>
+                        <select id="taskStatus">
+                            <option value="pending">Pending</option>
+                            <option value="in_progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="taskNotes">Notes</label>
+                        <textarea id="taskNotes" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Save Task</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p>Home Maintenance & Utility Tracker &copy; 2026</p>
+                <p>Track your bills, maintenance tasks, and analyze costs efficiently</p>
+            </div>
+        </footer>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
