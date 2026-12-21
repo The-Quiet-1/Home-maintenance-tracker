@@ -1,32 +1,28 @@
-# ── Dependencies ──────────────────────────────────────────────────────────────
+
+# Dependencies
 node_modules/
 
-# ── Environment Variables ─────────────────────────────────────────────────────
-# Never commit your secrets
+# Environment variables and secrets
 .env
-.env.local
-.env.production
+.env.*
+!.env.example
+backend/.env
 
-# ── Logs ──────────────────────────────────────────────────────────────────────
+# Database and runtime data
+backend/data/
+*.db
+*.db-shm
+*.db-wal
+
+# Logs
 logs/
 *.log
 npm-debug.log*
 
-# ── PM2 ───────────────────────────────────────────────────────────────────────
-.pm2/
+# Generated files
+coverage/
+dist/
 
-# ── OS Files ──────────────────────────────────────────────────────────────────
-.DS_Store           # Mac
-Thumbs.db           # Windows
-desktop.ini         # Windows
-
-# ── Editor Files ──────────────────────────────────────────────────────────────
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# ── AWS ───────────────────────────────────────────────────────────────────────
-# Never commit your EC2 key
-*.pem
-*.key
+# Operating system files
+.DS_Store
+Thumbs.db
