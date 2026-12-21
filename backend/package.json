@@ -1,22 +1,24 @@
 {
-  "name": "home-tracker-backend",
-  "version": "1.0.0",
-  "description": "Backend for Home Maintenance & Utility Tracker",
+  "name": "homecare-ai-local",
+  "version": "4.0.0",
+  "private": true,
+  "description": "Local HomeCare AI household bills and maintenance tracker using Node.js and SQLite",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon server.js",
-    "db:init": "node database/init.js"
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=24.21.0"
   },
   "dependencies": {
-    "bcryptjs": "^2.4.3",
+    "@google/genai": "^2.22.0",
+    "bcryptjs": "^3.0.2",
     "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
-    "express": "^4.19.2",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2",
-    "mysql2": "^3.9.7"
-  },
-  "devDependencies": {
-    "nodemon": "^3.1.0"
+    "multer": "^2.0.2"
   }
 }
